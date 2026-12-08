@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giá Vàng Hôm Nay</title>
+<meta name="description" content="Giá vàng miếng SJC và vàng nhẫn 9999 tại Mi Hồng, SJC, PNJ, DOJI, BTMC. Đồng một chỉ.">
+<style>
+  :root {
+    --bg: #f9f9f7; --panel: #fcfcfb; --fg: #0b0b0b; --fg-2: #52514e; --muted: #6f6d68;
+    --line: #e1e0d9; --axis: #c3c2b7; --up: #006300; --down: #b42323; --warn: #8a5a00;
+    --s0: #2a78d6; --s1: #eb6834; --s2: #1baf7a; --s3: #eda100; --s4: #e87ba4;
+    --shadow: 0 4px 16px rgba(0, 0, 0, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0d0d; --panel: #1a1a19; --fg: #f0efec; --fg-2: #c3c2b7; --muted: #9a988f;
+      --line: #2c2c2a; --axis: #383835; --up: #0ca30c; --down: #e66767; --warn: #fab219;
+      --s0: #3987e5; --s1: #d95926; --s2: #199e70; --s3: #c98500; --s4: #d55181;
+      --shadow: 0 4px 16px rgba(0, 0, 0, .5);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  .gv { max-width: 1040px; margin: 0 auto; padding: 28px 16px 48px; display: flex; flex-direction: column; gap: 32px; }
+  .gv-head { display: flex; flex-direction: column; gap: 8px; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 650; text-wrap: balance; }
+  .gv-lede { margin: 0; font-size: 17px; line-height: 1.5; max-width: 46em; }
+  .gv-lede b, .gv-sub b { font-weight: 600; }
+  .gv-note { margin: 0; font-size: 13px; color: var(--muted); max-width: 60em; }
+  .gv-alert { margin: 0; font-size: 13px; color: var(--warn); font-weight: 600; }
+  .gv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+  .gv-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .gv-label { font-size: 13px; color: var(--fg-2); font-weight: 600; }
+  .gv-num { font-size: clamp(21px, 6vw, 27px); line-height: 1.15; font-weight: 650; min-height: 1.15em; }
+  .gv-sub { font-size: 13px; color: var(--fg-2); }
+  .gv-section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .gv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  h2 { margin: 0; font-size: 17px; font-weight: 600; text-wrap: balance; }
+  .gv-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  select { font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 8px; }
+  .gv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--fg-2); }
+  .gv-key { display: inline-flex; align-items: center; gap: 6px; }
+  .gv-swatch { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+  .gv-plot { position: relative; min-height: 260px; color: var(--muted); font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px 4px; }
+  .gv-plot svg text { fill: var(--fg-2); font-size: 12px; font-family: inherit; }
+  .gv-tip { position: absolute; top: 8px; pointer-events: none; background: var(--panel); border: 1px solid var(--axis); box-shadow: var(--shadow); border-radius: 8px; padding: 6px 10px; font-size: 13px; color: var(--fg); white-space: nowrap; display: flex; flex-direction: column; gap: 2px; }
+  .gv-tip-time { color: var(--fg-2); }
+  .gv-tip-row { display: flex; align-items: center; gap: 6px; }
+  .gv-tip-row b { margin-left: auto; padding-left: 12px; font-weight: 600; }
+  .gv-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px 8px; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-size: 13px; font-weight: 600; color: var(--fg-2); padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  .gv-r { text-align: right; }
+  .gv-strong { font-weight: 600; }
+  .gv-group td { border-bottom: none; padding-top: 14px; padding-bottom: 2px; font-size: 13px; color: var(--fg-2); font-weight: 600; }
+  .up { color: var(--up); } .down { color: var(--down); } .warn { color: var(--warn); }
+  footer { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="gv">
+  <header class="gv-head">
+    <h1>Giá vàng hôm nay</h1>
+    <p class="gv-lede">Mi Hồng đang bán vàng miếng SJC giá <b data-num="sjc_mihong.gia_ban">—</b> đồng một chỉ, thay đổi <b data-chg="sjc_mihong.hom_nay">—</b> đồng so với đầu ngày và <b data-chg="sjc_mihong.so_30_ngay">—</b> đồng so với 30 ngày trước.</p>
+    <p class="gv-note">Số liệu lấy lúc <span id="cap-nhat">—</span>, đơn vị đồng/chỉ. Mua vào và Bán ra là giá của tiệm: bạn mua theo giá Bán ra và bán lại theo giá Mua vào.</p>
+    <p class="gv-alert" id="canh-bao" hidden></p>
+  </header>
+
+  <section class="gv-cards">
+    <div class="gv-card">
+      <div class="gv-label">Vàng miếng SJC · Bán ra</div>
+      <div class="gv-num" data-num="sjc_mihong.gia_ban">—</div>
+      <div class="gv-sub"><b data-chg="sjc_mihong.hom_nay">—</b> từ đầu ngày · Mi Hồng</div>
+    </div>
+    <div class="gv-card">
+      <div class="gv-label">Vàng miếng SJC · Mua vào</div>
+      <div class="gv-num" data-num="sjc_mihong.gia_mua">—</div>
+      <div class="gv-sub">Chênh mua–bán <b data-num="sjc_mihong.chenh_lech">—</b> · Mi Hồng</div>
+    </div>
+    <div class="gv-card">
+      <div class="gv-label">Vàng nhẫn 9999 · Bán ra</div>
+      <div class="gv-num" data-num="nhan_mihong.gia_ban">—</div>
+      <div class="gv-sub"><b data-chg="nhan_mihong.hom_nay">—</b> từ đầu ngày · Mi Hồng</div>
+    </div>
+    <div class="gv-card">
+      <div class="gv-label">Vàng nhẫn 9999 · Mua vào</div>
+      <div class="gv-num" data-num="nhan_mihong.gia_mua">—</div>
+      <div class="gv-sub">Chênh mua–bán <b data-num="nhan_mihong.chenh_lech">—</b> · Mi Hồng</div>
+    </div>
+  </section>
+
+  <section class="gv-section">
+    <h2>So sánh các tiệm</h2>
+    <div class="gv-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Tiệm</th>
+            <th class="gv-r">Mua vào</th>
+            <th class="gv-r">Bán ra</th>
+            <th class="gv-r">Chênh lệch</th>
+            <th class="gv-r">Từ đầu ngày</th>
+            <th class="gv-r">So với hôm trước</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody id="bang-gia"><tr><td colspan="7">Đang tải…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="gv-note">Từ đầu ngày và So với hôm trước tính trên giá Bán ra. Hôm trước là ngày gần nhất có dữ liệu. ★ Mua rẻ nhất là tiệm có giá Bán ra thấp nhất; ★ Bán được giá nhất là tiệm có giá Mua vào cao nhất.</p>
+  </section>
+
+  <section class="gv-section">
+    <div class="gv-bar">
+      <h2>7 ngày gần nhất tại Mi Hồng</h2>
+      <div class="gv-controls">
+        <select id="chon-loai-7" aria-label="Loại vàng cho biểu đồ 7 ngày">
+          <option value="sjc">Vàng miếng SJC</option>
+          <option value="nhan">Vàng nhẫn 9999</option>
+        </select>
+      </div>
+    </div>
+    <div class="gv-legend">
+      <span class="gv-key"><span class="gv-swatch" style="background:var(--s0)"></span>Mua vào</span>
+      <span class="gv-key"><span class="gv-swatch" style="background:var(--s1)"></span>Bán ra</span>
+    </div>
+    <div class="gv-plot" id="bieu-do-7">Đang tải…</div>
+    <p class="gv-note">Mỗi điểm là giá cuối của một khung 30 phút. Đường bị ngắt ở những quãng máy không lấy giá.</p>
+  </section>
+
+  <section class="gv-section">
+    <div class="gv-bar">
+      <h2>Giá bán ra theo ngày, từng tiệm</h2>
+      <div class="gv-controls">
+        <select id="chon-loai-ngay" aria-label="Loại vàng cho biểu đồ theo ngày">
+          <option value="sjc">Vàng miếng SJC</option>
+          <option value="nhan">Vàng nhẫn 9999</option>
+        </select>
+        <select id="chon-khoang" aria-label="Khoảng thời gian">
+          <option value="30">30 ngày</option>
+          <option value="90" selected>90 ngày</option>
+          <option value="0">Tất cả</option>
+        </select>
+      </div>
+    </div>
+    <div class="gv-legend" id="chu-giai-ngay">
+      <span class="gv-key" data-src="mihong"><span class="gv-swatch" style="background:var(--s0)"></span>Mi Hồng</span>
+      <span class="gv-key" data-src="sjc"><span class="gv-swatch" style="background:var(--s1)"></span>SJC</span>
+      <span class="gv-key" data-src="pnj"><span class="gv-swatch" style="background:var(--s2)"></span>PNJ</span>
+      <span class="gv-key" data-src="doji"><span class="gv-swatch" style="background:var(--s3)"></span>DOJI</span>
+      <span class="gv-key" data-src="btmc"><span class="gv-swatch" style="background:var(--s4)"></span>BTMC</span>
+    </div>
+    <div class="gv-plot" id="bieu-do-ngay">Đang tải…</div>
+    <p class="gv-note">Giá chốt cuối mỗi ngày. Nhiều tiệm niêm yết SJC cùng một giá nên các đường thường chồng lên nhau.</p>
+  </section>
+
+  <footer>Trang tự tải lại số liệu mỗi 5 phút. Giá lấy từ trang niêm yết của từng tiệm, chỉ để tham khảo.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+  // Data: three tidy tabs of the Google Sheet, written by src/views.py (write_web_feed).
+  const SHEET_ID = "1Vn-P7OPUYGpV2nslSL-Q-32pgjrxOu8f000nsX_qKbE";
+  const REFRESH_MS = 5 * 60 * 1000;
+  const STALE_MIN = 45;
+  const SOURCES = [["mihong", "Mi Hồng"], ["sjc", "SJC"], ["pnj", "PNJ"], ["doji", "DOJI"], ["btmc", "BTMC"]];
+  const COLORS = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
+
+  const F = d3.format(",");
+  const signed = (v) => (v > 0 ? "+" : v < 0 ? "-" : "") + F(Math.abs(v));
+  const blank = (v) => v === null || v === undefined || v === "";
+  const num = (v) => (blank(v) ? null : +v);
+  const tone = (el, v) => { el.classList.toggle("up", v > 0); el.classList.toggle("down", v < 0); };
+  const state = { latest: null, intraday: null, daily: null };
+
+  async function loadTab(tab) {
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`${tab}: HTTP ${res.status}`);
+    const text = await res.text();
+    const json = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    if (json.status !== "ok") throw new Error(`${tab}: ${json.status}`);
+    const cols = json.table.cols.map((c) => c.label);
+    if (cols[0] !== { web_latest: "key", web_intraday: "thoi_gian", web_daily: "ngay" }[tab]) throw new Error(`${tab}: sai bảng`);
+    return json.table.rows
+      .map((r) => Object.fromEntries(cols.map((c, i) => [c, r.c[i] ? r.c[i].v : null])))
+      .filter((r) => !blank(r[cols[0]]));
+  }
+
+  function renderLatest() {
+    const rows = state.latest;
+    const by = Object.fromEntries(rows.map((r) => [r.key, r]));
+    const pick = (ref) => { const [k, f] = ref.split("."); return by[k] ? by[k][f] : null; };
+    document.querySelectorAll("[data-num]").forEach((el) => {
+      const v = pick(el.dataset.num);
+      el.textContent = blank(v) ? "—" : F(+v);
+    });
+    document.querySelectorAll("[data-chg]").forEach((el) => {
+      const v = pick(el.dataset.chg);
+      el.textContent = blank(v) ? "—" : signed(+v);
+      tone(el, blank(v) ? 0 : +v);
+    });
+
+    const parse = d3.timeParse("%d/%m/%Y %H:%M");
+    const stamps = rows.map((r) => parse(r.cap_nhat || "")).filter(Boolean);
+    const newest = stamps.length ? new Date(Math.max(...stamps)) : null;
+    document.getElementById("cap-nhat").textContent = newest ? d3.timeFormat("%d/%m/%Y %H:%M")(newest) : "—";
+    const alertEl = document.getElementById("canh-bao");
+    const age = newest ? Math.round((Date.now() - vnToLocal(newest)) / 60000) : null;
+    alertEl.hidden = !(age !== null && age > STALE_MIN);
+    if (!alertEl.hidden) {
+      alertEl.textContent = `⚠ Số liệu đã cũ ${age >= 120 ? Math.floor(age / 60) + " giờ" : age + " phút"}: máy lấy giá đang không chạy.`;
+    }
+
+    const out = [];
+    let group = null;
+    for (const r of rows) {
+      if (r.loai !== group) {
+        group = r.loai;
+        const tr = document.createElement("tr");
+        tr.className = "gv-group";
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.textContent = group;
+        tr.append(td);
+        out.push(tr);
+      }
+      const tr = document.createElement("tr");
+      const cell = (text, cls) => {
+        const td = document.createElement("td");
+        if (cls) td.className = cls;
+        td.textContent = text;
+        tr.append(td);
+        return td;
+      };
+      cell(r.nguon);
+      cell(F(+r.gia_mua), "gv-r gv-strong");
+      cell(F(+r.gia_ban), "gv-r gv-strong");
+      cell(F(+r.chenh_lech), "gv-r");
+      for (const f of ["hom_nay", "so_hom_truoc"]) {
+        const td = cell(blank(r[f]) ? "—" : signed(+r[f]), "gv-r");
+        if (!blank(r[f])) tone(td, +r[f]);
+      }
+      const note = cell(r.ghi_chu || "");
+      if (+r.cham) note.classList.add("warn");
+      out.push(tr);
+    }
+    document.getElementById("bang-gia").replaceChildren(...out);
+  }
+
+  // Sheet times are Vietnam wall-clock; shift to the viewer's clock for the age check.
+  function vnToLocal(d) {
+    const asUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes());
+    return asUtc - 7 * 3600 * 1000;
+  }
+
+  // One line chart for both plots. series: [{name, color, get(row)}]; x(row) -> Date.
+  function lineChart(el, o) {
+    const rows = o.rows;
+    const w = Math.max(260, el.clientWidth - 8), h = 260;
+    const m = { t: 12, r: 18, b: 26, l: 58 };
+    const values = rows.flatMap((r) => o.series.map((s) => s.get(r)).filter((v) => v !== null));
+    if (!rows.length || !values.length) { el.replaceChildren(document.createTextNode("Chưa có dữ liệu cho lựa chọn này.")); return; }
+    const [lo, hi] = d3.extent(values);
+    const pad = Math.max((hi - lo) * 0.1, hi * 0.002);
+    const xs = (o.utc ? d3.scaleUtc() : d3.scaleTime()).domain(d3.extent(rows, o.x)).range([m.l, w - m.r]);
+    const ys = d3.scaleLinear().domain([lo - pad, hi + pad]).range([h - m.b, m.t]);
+
+    const svg = d3.create("svg").attr("width", w).attr("height", h).attr("role", "img").attr("aria-label", o.label).style("display", "block");
+    const gy = svg.append("g").attr("transform", `translate(${m.l},0)`)
+      .call(d3.axisLeft(ys).ticks(5).tickSize(-(w - m.l - m.r)).tickPadding(8).tickFormat((v) => d3.format(".2f")(v / 1e6) + " tr"));
+    gy.select(".domain").remove();
+    gy.selectAll("line").style("stroke", "var(--line)");
+    const gx = svg.append("g").attr("transform", `translate(0,${h - m.b})`)
+      .call(d3.axisBottom(xs).ticks(o.dayTicks ? d3.timeDay.every(w < 520 ? 2 : 1) : Math.max(2, Math.floor((w - m.l - m.r) / 90))).tickSizeOuter(0).tickFormat(o.tick));
+    gx.select(".domain").style("stroke", "var(--axis)");
+    gx.selectAll("line").style("stroke", "var(--axis)");
+
+    for (const s of o.series) {
+      const pts = rows.filter((r) => s.get(r) !== null);
+      const line = d3.line().x((r) => xs(o.x(r))).y((r) => ys(s.get(r)));
+      let seg = [];
+      const flush = () => {
+        if (seg.length > 1) svg.append("path").attr("fill", "none").attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("stroke-linecap", "round").style("stroke", s.color).attr("d", line(seg));
+        else if (seg.length === 1) svg.append("circle").attr("r", 2).attr("cx", xs(o.x(seg[0]))).attr("cy", ys(s.get(seg[0]))).style("fill", s.color);
+        seg = [];
+      };
+      pts.forEach((r, i) => {
+        if (i && o.gap && o.x(r) - o.x(pts[i - 1]) > o.gap) flush();
+        seg.push(r);
+      });
+      flush();
+      const last = pts[pts.length - 1];
+      if (last) svg.append("circle").attr("r", 3.5).attr("cx", xs(o.x(last))).attr("cy", ys(s.get(last))).style("fill", s.color).style("stroke", "var(--panel)").attr("stroke-width", 2);
+    }
+
+    const rule = svg.append("line").attr("y1", m.t).attr("y2", h - m.b).style("stroke", "var(--muted)").attr("stroke-width", 1).style("display", "none");
+    const tip = document.createElement("div");
+    tip.className = "gv-tip";
+    tip.hidden = true;
+    const bisect = d3.bisector(o.x).center;
+    svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", h - m.t - m.b).attr("fill", "transparent")
+      .on("pointermove", (ev) => {
+        const r = rows[bisect(rows, xs.invert(d3.pointer(ev)[0]))];
+        if (!r) return;
+        const px = xs(o.x(r));
+        rule.attr("x1", px).attr("x2", px).style("display", null);
+        const time = document.createElement("div");
+        time.className = "gv-tip-time";
+        time.textContent = o.tipTime(o.x(r));
+        const lines = o.series.filter((s) => s.get(r) !== null).map((s) => {
+          const row = document.createElement("div");
+          row.className = "gv-tip-row";
+          const sw = document.createElement("span");
+          sw.className = "gv-swatch";
+          sw.style.background = s.color;
+          const name = document.createElement("span");
+          name.textContent = s.name;
+          const val = document.createElement("b");
+          val.textContent = F(s.get(r));
+          row.append(sw, name, val);
+          return row;
+        });
+        tip.replaceChildren(time, ...lines);
+        tip.hidden = false;
+        const tw = tip.offsetWidth;
+        tip.style.left = Math.max(0, Math.min(w - tw, px + 12 + tw > w ? px - 12 - tw : px + 12)) + "px";
+      })
+      .on("pointerleave", () => { rule.style("display", "none"); tip.hidden = true; });
+
+    el.replaceChildren(svg.node(), tip);
+  }
+
+  const parseMinute = d3.timeParse("%Y-%m-%dT%H:%M");
+  function renderIntraday() {
+    if (!state.intraday) return;
+    const type = document.getElementById("chon-loai-7").value;
+    const rows = state.intraday.map((r) => ({ t: parseMinute(r.thoi_gian), mua: num(r[type + "_mua"]), ban: num(r[type + "_ban"]) })).filter((r) => r.t);
+    lineChart(document.getElementById("bieu-do-7"), {
+      rows, x: (r) => r.t, gap: 6 * 3600 * 1000, dayTicks: true,
+      tick: d3.timeFormat("%d/%m"), tipTime: d3.timeFormat("%d/%m/%Y %H:%M"),
+      label: "Giá mua vào và bán ra tại Mi Hồng trong 7 ngày gần nhất, đồng một chỉ",
+      series: [
+        { name: "Mua vào", color: COLORS[0], get: (r) => r.mua },
+        { name: "Bán ra", color: COLORS[1], get: (r) => r.ban },
+      ],
+    });
+  }
+
+  const parseDay = d3.utcParse("%Y-%m-%d");
+  function renderDaily() {
+    if (!state.daily) return;
+    const type = document.getElementById("chon-loai-ngay").value;
+    const days = +document.getElementById("chon-khoang").value;
+    let rows = state.daily.map((r) => {
+      const o = { t: parseDay(r.ngay) };
+      for (const [s] of SOURCES) o[s] = num(r[`${type}_${s}_ban`]);
+      return o;
+    }).filter((r) => r.t);
+    if (days && rows.length) {
+      const cutoff = d3.utcDay.offset(rows[rows.length - 1].t, -days);
+      rows = rows.filter((r) => r.t >= cutoff);
+    }
+    const series = SOURCES.map(([s, name], i) => ({ key: s, name, color: COLORS[i], get: (r) => r[s] }))
+      .filter((s) => rows.some((r) => s.get(r) !== null));
+    document.querySelectorAll("#chu-giai-ngay [data-src]").forEach((k) => {
+      k.hidden = !series.some((s) => s.key === k.dataset.src);
+    });
+    lineChart(document.getElementById("bieu-do-ngay"), {
+      rows, x: (r) => r.t, utc: true, gap: 5 * 86400 * 1000,
+      tick: d3.utcFormat("%d/%m"), tipTime: d3.utcFormat("%d/%m/%Y"),
+      label: "Giá bán ra theo ngày của từng tiệm, đồng một chỉ",
+      series,
+    });
+  }
+
+  const PARTS = [
+    ["web_latest", "latest", renderLatest, () => { document.getElementById("bang-gia").innerHTML = '<tr><td colspan="7">Không tải được bảng giá.</td></tr>'; }],
+    ["web_intraday", "intraday", renderIntraday, () => { document.getElementById("bieu-do-7").textContent = "Không tải được dữ liệu biểu đồ."; }],
+    ["web_daily", "daily", renderDaily, () => { document.getElementById("bieu-do-ngay").textContent = "Không tải được dữ liệu biểu đồ."; }],
+  ];
+  function refresh() {
+    for (const [tab, key, render, fail] of PARTS) {
+      loadTab(tab).then((rows) => { state[key] = rows; render(); })
+        .catch((err) => { console.error(err); if (!state[key]) fail(); });
+    }
+  }
+
+  document.getElementById("chon-loai-7").addEventListener("change", renderIntraday);
+  document.getElementById("chon-loai-ngay").addEventListener("change", renderDaily);
+  document.getElementById("chon-khoang").addEventListener("change", renderDaily);
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderIntraday(); renderDaily(); }, 150); });
+  refresh();
+  setInterval(refresh, REFRESH_MS);
+</script>
+</body>
+</html>
