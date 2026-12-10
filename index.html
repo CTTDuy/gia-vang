@@ -4,7 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giá Vàng Hôm Nay</title>
-<meta name="description" content="Giá vàng miếng SJC và vàng nhẫn 9999 tại Mi Hồng, SJC, PNJ, DOJI, BTMC. Đồng một chỉ.">
+<meta name="description" content="Giá vàng miếng SJC và vàng nhẫn 9999 hôm nay tại Mi Hồng, SJC, PNJ, DOJI, BTMC, theo chỉ hoặc lượng. Tự cập nhật.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="canonical" href="https://cttduy.github.io/gia-vang/">
+<meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Giá Vàng Hôm Nay">
+<meta property="og:title" content="Giá vàng hôm nay: SJC và nhẫn 9999 tại 5 tiệm">
+<meta property="og:description" content="So sánh giá mua vào, bán ra tại Mi Hồng, SJC, PNJ, DOJI, BTMC. Biểu đồ 7 ngày và lịch sử theo ngày. Tự cập nhật.">
+<meta property="og:url" content="https://cttduy.github.io/gia-vang/">
+<meta property="og:image" content="https://cttduy.github.io/gia-vang/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Giá vàng hôm nay: vàng miếng SJC và vàng nhẫn 9999 tại 5 tiệm">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --bg: #f9f9f7; --panel: #fcfcfb; --fg: #0b0b0b; --fg-2: #52514e; --muted: #6f6d68;
@@ -39,6 +55,12 @@
   .gv-section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .gv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
   h2 { margin: 0; font-size: 17px; font-weight: 600; text-wrap: balance; }
+  .gv-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .gv-unit { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; background: var(--panel); }
+  .gv-unit button { font: inherit; font-size: 13px; font-weight: 600; color: var(--fg-2); background: none; border: 0; padding: 6px 14px; cursor: pointer; }
+  .gv-unit button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .gv-unit button:focus-visible { outline: 2px solid var(--s0); outline-offset: -2px; }
+  .gv-pct { font-weight: 400; opacity: .85; }
   .gv-controls { display: flex; flex-wrap: wrap; gap: 8px; }
   select { font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 8px; }
   .gv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--fg-2); }
@@ -65,9 +87,15 @@
 <body>
 <div class="gv">
   <header class="gv-head">
-    <h1>Giá vàng hôm nay</h1>
-    <p class="gv-lede">Mi Hồng đang bán vàng miếng SJC giá <b data-num="sjc_mihong.gia_ban">—</b> đồng một chỉ, thay đổi <b data-chg="sjc_mihong.hom_nay">—</b> đồng so với đầu ngày và <b data-chg="sjc_mihong.so_30_ngay">—</b> đồng so với 30 ngày trước.</p>
-    <p class="gv-note">Số liệu lấy lúc <span id="cap-nhat">—</span>, đơn vị đồng/chỉ. Mua vào và Bán ra là giá của tiệm: bạn mua theo giá Bán ra và bán lại theo giá Mua vào.</p>
+    <div class="gv-top">
+      <h1>Giá vàng hôm nay</h1>
+      <div class="gv-unit" role="group" aria-label="Đơn vị tính giá">
+        <button type="button" data-unit-btn="1" aria-pressed="true">Chỉ</button>
+        <button type="button" data-unit-btn="10" aria-pressed="false">Lượng</button>
+      </div>
+    </div>
+    <p class="gv-lede">Mi Hồng đang bán vàng miếng SJC giá <b data-num="sjc_mihong.gia_ban">—</b> đồng một <span data-unit-name>chỉ</span>, thay đổi <b data-chg="sjc_mihong.hom_nay" data-suffix=" đồng">—</b> so với đầu ngày và <b data-chg="sjc_mihong.so_30_ngay" data-suffix=" đồng">—</b> so với 30 ngày trước.</p>
+    <p class="gv-note">Số liệu lấy lúc <span id="cap-nhat">—</span>, đơn vị đồng/<span data-unit-name>chỉ</span> (1 lượng = 10 chỉ). Mua vào và Bán ra là giá của tiệm: bạn mua theo giá Bán ra và bán lại theo giá Mua vào.</p>
     <p class="gv-alert" id="canh-bao" hidden></p>
   </header>
 
@@ -112,7 +140,7 @@
         <tbody id="bang-gia"><tr><td colspan="7">Đang tải…</td></tr></tbody>
       </table>
     </div>
-    <p class="gv-note">Từ đầu ngày và So với hôm trước tính trên giá Bán ra. Hôm trước là ngày gần nhất có dữ liệu. ★ Mua rẻ nhất là tiệm có giá Bán ra thấp nhất; ★ Bán được giá nhất là tiệm có giá Mua vào cao nhất.</p>
+    <p class="gv-note">Từ đầu ngày và So với hôm trước tính trên giá Bán ra; số trong ngoặc là mức thay đổi theo phần trăm. Hôm trước là ngày gần nhất có dữ liệu. ★ Mua rẻ nhất là tiệm có giá Bán ra thấp nhất; ★ Bán được giá nhất là tiệm có giá Mua vào cao nhất.</p>
   </section>
 
   <section class="gv-section">
@@ -172,7 +200,31 @@
   const COLORS = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
 
   const F = d3.format(",");
-  const signed = (v) => (v > 0 ? "+" : v < 0 ? "-" : "") + F(Math.abs(v));
+  // Unit: prices are stored per chỉ; 1 lượng = 10 chỉ.
+  let unit = 1;
+  try { if (localStorage.getItem("gv-unit") === "10") unit = 10; } catch (e) {}
+  const unitName = () => (unit === 10 ? "lượng" : "chỉ");
+  const P = (v) => F(Math.round(+v * unit));
+  const pctText = (delta, now) => {
+    const base = +now - +delta;
+    if (!base) return "";
+    const p = (+delta / base) * 100;
+    return (p > 0 ? "+" : p < 0 ? "-" : "") + Math.abs(p).toFixed(Math.abs(p) < 10 ? 2 : 1) + "%";
+  };
+  // "-50,000 đồng (-0.37%)" into el; the % part is lighter.
+  function fillChange(el, delta, now, suffix) {
+    if (blank(delta)) { el.textContent = "—"; tone(el, 0); return; }
+    const pct = +delta && !blank(now) ? pctText(delta, now) : "";
+    el.textContent = signedP(+delta) + (suffix || "");
+    if (pct) {
+      const span = document.createElement("span");
+      span.className = "gv-pct";
+      span.textContent = ` (${pct})`;
+      el.append(span);
+    }
+    tone(el, +delta);
+  }
+  const signedP = (v) => (v > 0 ? "+" : v < 0 ? "-" : "") + P(Math.abs(v));
   const blank = (v) => v === null || v === undefined || v === "";
   const num = (v) => (blank(v) ? null : +v);
   const tone = (el, v) => { el.classList.toggle("up", v > 0); el.classList.toggle("down", v < 0); };
@@ -198,13 +250,14 @@
     const pick = (ref) => { const [k, f] = ref.split("."); return by[k] ? by[k][f] : null; };
     document.querySelectorAll("[data-num]").forEach((el) => {
       const v = pick(el.dataset.num);
-      el.textContent = blank(v) ? "—" : F(+v);
+      el.textContent = blank(v) ? "—" : P(v);
     });
     document.querySelectorAll("[data-chg]").forEach((el) => {
-      const v = pick(el.dataset.chg);
-      el.textContent = blank(v) ? "—" : signed(+v);
-      tone(el, blank(v) ? 0 : +v);
+      const key = el.dataset.chg.split(".")[0];
+      fillChange(el, pick(el.dataset.chg), by[key] ? by[key].gia_ban : null, el.dataset.suffix);
     });
+    document.querySelectorAll("[data-unit-name]").forEach((el) => { el.textContent = unitName(); });
+    document.querySelectorAll("[data-unit-btn]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.unitBtn === unit)));
 
     const parse = d3.timeParse("%d/%m/%Y %H:%M");
     const stamps = rows.map((r) => parse(r.cap_nhat || "")).filter(Boolean);
@@ -239,12 +292,11 @@
         return td;
       };
       cell(r.nguon);
-      cell(F(+r.gia_mua), "gv-r gv-strong");
-      cell(F(+r.gia_ban), "gv-r gv-strong");
-      cell(F(+r.chenh_lech), "gv-r");
+      cell(P(r.gia_mua), "gv-r gv-strong");
+      cell(P(r.gia_ban), "gv-r gv-strong");
+      cell(P(r.chenh_lech), "gv-r");
       for (const f of ["hom_nay", "so_hom_truoc"]) {
-        const td = cell(blank(r[f]) ? "—" : signed(+r[f]), "gv-r");
-        if (!blank(r[f])) tone(td, +r[f]);
+        fillChange(cell("", "gv-r"), r[f], r.gia_ban);
       }
       const note = cell(r.ghi_chu || "");
       if (+r.cham) note.classList.add("warn");
@@ -263,7 +315,7 @@
   function lineChart(el, o) {
     const rows = o.rows;
     const w = Math.max(260, el.clientWidth - 8), h = 260;
-    const m = { t: 12, r: 18, b: 26, l: 58 };
+    const m = { t: 12, r: 18, b: 26, l: unit === 10 ? 64 : 58 };
     const values = rows.flatMap((r) => o.series.map((s) => s.get(r)).filter((v) => v !== null));
     if (!rows.length || !values.length) { el.replaceChildren(document.createTextNode("Chưa có dữ liệu cho lựa chọn này.")); return; }
     const [lo, hi] = d3.extent(values);
@@ -273,7 +325,7 @@
 
     const svg = d3.create("svg").attr("width", w).attr("height", h).attr("role", "img").attr("aria-label", o.label).style("display", "block");
     const gy = svg.append("g").attr("transform", `translate(${m.l},0)`)
-      .call(d3.axisLeft(ys).ticks(5).tickSize(-(w - m.l - m.r)).tickPadding(8).tickFormat((v) => d3.format(".2f")(v / 1e6) + " tr"));
+      .call(d3.axisLeft(ys).ticks(5).tickSize(-(w - m.l - m.r)).tickPadding(8).tickFormat((v) => d3.format(unit === 10 ? ".1f" : ".2f")((v * unit) / 1e6) + " tr"));
     gy.select(".domain").remove();
     gy.selectAll("line").style("stroke", "var(--line)");
     const gx = svg.append("g").attr("transform", `translate(0,${h - m.b})`)
@@ -322,7 +374,7 @@
           const name = document.createElement("span");
           name.textContent = s.name;
           const val = document.createElement("b");
-          val.textContent = F(s.get(r));
+          val.textContent = P(s.get(r));
           row.append(sw, name, val);
           return row;
         });
@@ -344,7 +396,7 @@
     lineChart(document.getElementById("bieu-do-7"), {
       rows, x: (r) => r.t, gap: 6 * 3600 * 1000, dayTicks: true,
       tick: d3.timeFormat("%d/%m"), tipTime: d3.timeFormat("%d/%m/%Y %H:%M"),
-      label: "Giá mua vào và bán ra tại Mi Hồng trong 7 ngày gần nhất, đồng một chỉ",
+      label: "Giá mua vào và bán ra tại Mi Hồng trong 7 ngày gần nhất, đồng một " + unitName(),
       series: [
         { name: "Mua vào", color: COLORS[0], get: (r) => r.mua },
         { name: "Bán ra", color: COLORS[1], get: (r) => r.ban },
@@ -374,7 +426,7 @@
     lineChart(document.getElementById("bieu-do-ngay"), {
       rows, x: (r) => r.t, utc: true, gap: 5 * 86400 * 1000,
       tick: d3.utcFormat("%d/%m"), tipTime: d3.utcFormat("%d/%m/%Y"),
-      label: "Giá bán ra theo ngày của từng tiệm, đồng một chỉ",
+      label: "Giá bán ra theo ngày của từng tiệm, đồng một " + unitName(),
       series,
     });
   }
@@ -391,6 +443,15 @@
     }
   }
 
+  document.querySelectorAll("[data-unit-btn]").forEach((b) => b.addEventListener("click", () => {
+    unit = +b.dataset.unitBtn;
+    try { localStorage.setItem("gv-unit", String(unit)); } catch (e) {}
+    if (state.latest) renderLatest();
+    renderIntraday();
+    renderDaily();
+  }));
+  document.querySelectorAll("[data-unit-name]").forEach((el) => { el.textContent = unitName(); });
+  document.querySelectorAll("[data-unit-btn]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.unitBtn === unit)));
   document.getElementById("chon-loai-7").addEventListener("change", renderIntraday);
   document.getElementById("chon-loai-ngay").addEventListener("change", renderDaily);
   document.getElementById("chon-khoang").addEventListener("change", renderDaily);
