@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giá Vàng Hôm Nay</title>
-<meta name="description" content="Giá vàng miếng SJC và vàng nhẫn 9999 hôm nay tại Mi Hồng, SJC, PNJ, DOJI, BTMC, theo chỉ hoặc lượng. Tự cập nhật.">
+<meta name="description" content="Giá vàng miếng SJC và vàng nhẫn 9999 hôm nay tại Mi Hồng, SJC, PNJ, DOJI, BTMC, kèm vàng 24K của Bảo Tín Mạnh Hải và Huy Thanh, theo chỉ hoặc lượng. Tự cập nhật.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="canonical" href="https://cttduy.github.io/gia-vang/">
@@ -25,14 +25,14 @@
   :root {
     --bg: #f9f9f7; --panel: #fcfcfb; --fg: #0b0b0b; --fg-2: #52514e; --muted: #6f6d68;
     --line: #e1e0d9; --axis: #c3c2b7; --up: #006300; --down: #b42323; --warn: #8a5a00;
-    --s0: #2a78d6; --s1: #eb6834; --s2: #1baf7a; --s3: #eda100; --s4: #e87ba4;
+    --s0: #2a78d6; --s1: #eb6834; --s2: #1baf7a; --s3: #eda100; --s4: #e87ba4; --s5: #7b5cd6; --s6: #b5651d;
     --shadow: 0 4px 16px rgba(0, 0, 0, .12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0d0d0d; --panel: #1a1a19; --fg: #f0efec; --fg-2: #c3c2b7; --muted: #9a988f;
       --line: #2c2c2a; --axis: #383835; --up: #0ca30c; --down: #e66767; --warn: #fab219;
-      --s0: #3987e5; --s1: #d95926; --s2: #199e70; --s3: #c98500; --s4: #d55181;
+      --s0: #3987e5; --s1: #d95926; --s2: #199e70; --s3: #c98500; --s4: #d55181; --s5: #a08cf0; --s6: #d98a3d;
       --shadow: 0 4px 16px rgba(0, 0, 0, .5);
       color-scheme: dark;
     }
@@ -140,7 +140,7 @@
         <tbody id="bang-gia"><tr><td colspan="7">Đang tải…</td></tr></tbody>
       </table>
     </div>
-    <p class="gv-note">Từ đầu ngày và So với hôm trước tính trên giá Bán ra; số trong ngoặc là mức thay đổi theo phần trăm. Hôm trước là ngày gần nhất có dữ liệu. ★ Mua rẻ nhất là tiệm có giá Bán ra thấp nhất; ★ Bán được giá nhất là tiệm có giá Mua vào cao nhất.</p>
+    <p class="gv-note">Từ đầu ngày và So với hôm trước tính trên giá Bán ra; số trong ngoặc là mức thay đổi theo phần trăm. Hôm trước là ngày gần nhất có dữ liệu. ★ Mua rẻ nhất là tiệm có giá Bán ra thấp nhất; ★ Bán được giá nhất là tiệm có giá Mua vào cao nhất. Nhóm Vàng 24K khác là sản phẩm riêng của từng tiệm nên không xếp hạng: BTMH Gift là dòng Kim Gia Bảo Gift 24K của Bảo Tín Mạnh Hải, Huy Thanh là Vàng Huy Thanh 24k.</p>
   </section>
 
   <section class="gv-section">
@@ -168,6 +168,7 @@
         <select id="chon-loai-ngay" aria-label="Loại vàng cho biểu đồ theo ngày">
           <option value="sjc">Vàng miếng SJC</option>
           <option value="nhan">Vàng nhẫn 9999</option>
+          <option value="v24k">Vàng 24K khác</option>
         </select>
         <select id="chon-khoang" aria-label="Khoảng thời gian">
           <option value="30">30 ngày</option>
@@ -182,6 +183,8 @@
       <span class="gv-key" data-src="pnj"><span class="gv-swatch" style="background:var(--s2)"></span>PNJ</span>
       <span class="gv-key" data-src="doji"><span class="gv-swatch" style="background:var(--s3)"></span>DOJI</span>
       <span class="gv-key" data-src="btmc"><span class="gv-swatch" style="background:var(--s4)"></span>BTMC</span>
+      <span class="gv-key" data-src="btmh"><span class="gv-swatch" style="background:var(--s5)"></span>BTMH Gift</span>
+      <span class="gv-key" data-src="huythanh"><span class="gv-swatch" style="background:var(--s6)"></span>Huy Thanh</span>
     </div>
     <div class="gv-plot" id="bieu-do-ngay">Đang tải…</div>
     <p class="gv-note">Giá chốt cuối mỗi ngày. Nhiều tiệm niêm yết SJC cùng một giá nên các đường thường chồng lên nhau.</p>
@@ -196,8 +199,8 @@
   const SHEET_ID = "1Vn-P7OPUYGpV2nslSL-Q-32pgjrxOu8f000nsX_qKbE";
   const REFRESH_MS = 5 * 60 * 1000;
   const STALE_MIN = 45;
-  const SOURCES = [["mihong", "Mi Hồng"], ["sjc", "SJC"], ["pnj", "PNJ"], ["doji", "DOJI"], ["btmc", "BTMC"]];
-  const COLORS = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
+  const SOURCES = [["mihong", "Mi Hồng"], ["sjc", "SJC"], ["pnj", "PNJ"], ["doji", "DOJI"], ["btmc", "BTMC"], ["btmh", "BTMH Gift"], ["huythanh", "Huy Thanh"]];
+  const COLORS = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)"];
 
   const F = d3.format(",");
   // Unit: prices are stored per chỉ; 1 lượng = 10 chỉ.
